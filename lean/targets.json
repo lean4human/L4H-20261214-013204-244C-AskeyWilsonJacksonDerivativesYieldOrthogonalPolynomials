@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "316aa0d11609cedbc548c2cbdc4fedeeb8a5c224c39ba2430f560b2fee0df6b3",
-      "source": {
-        "revision": "73b9828e683e54dcb528296bea64d7bdb32e98e5",
-        "path": "README.md",
-        "sha256": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a",
-        "authors": [
-          "Paweł J. Szabłowski"
-        ],
-        "locator": "Section Three, Problem One, page eight",
-        "prior_credit": "Paweł J. Szabłowski posed the question. Trureturing supplied a formal counterexample to the first-order identity."
-      },
       "reading": {
         "en": {
           "statement": "For each admissible choice of real parameters $a,b,c,d,q,t$, does there exist a family of real polynomials $\\{P_n\\}_{n\\ge -1}$, depending on these parameters, that satisfies the following identity for every order $n\\ge 0$ and every $x\\in[-1,1]$ where the series converges at the arguments needed through order $n$?\n\n$$\n(D_{q,t}^{\\,n}F)(x,t)=P_n(x)F(x,t).\n$$\n\nBoth occurrences of the generating function use the same Askey–Wilson series.\n\n$$\nF(x,s)=\\sum_{i=0}^{\\infty}\\frac{s^i}{(q;q)_i}\\,AW_i(x\\mid a,b,c,d,q).\n$$\n\nThe polynomials must satisfy a three-term recurrence with real coefficients $\\alpha_n,\\beta_n,\\gamma_n$ independent of $x$.\n\n$$\nP_{n+1}(x)=(\\alpha_n x+\\beta_n)P_n(x)-\\gamma_nP_{n-1}(x)\\qquad(n\\ge 0).\n$$\n\nRequire $\\alpha_n\\ne 0$ for $n\\ge 0$ and $\\gamma_n\\ne 0$ for $n\\ge 1$. The initial member $P_{-1}$ is part of the family.",
@@ -35,7 +23,43 @@
           "title": "阿斯基–威尔逊生成函数的杰克逊导数能否给出正交多项式",
           "value": "形式化明确了阿斯基–威尔逊多项式的原始归一化与迭代杰克逊求导所需的收敛条件，从而可以按原问检验这一构造能否延伸阿斯基–威尔逊体系。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "Order zero is the identity. The evaluation at zero follows the power-series rule, and the missing continuous dual Hahn coefficient at degree and base zero is filled by its removable limit. The classical base-one rescaling in Remark Four uses a different normalization.\n零阶是恒等算子。零点取值按幂级数法则计算。底数及次数同为零时，连续对偶哈恩系数按可去极限补齐。备注四的底数一经典极限使用经过缩放的归一化。",
+        "correspondence": {
+          "conclusion": "Each admissible parameter choice would have one real polynomial family, with an initial member at index minus one, a three-term recurrence and a multiplication identity at each nonnegative order.\n对每组容许的参数，要求存在一族实系数多项式，其中包含负一项、满足三项递推，并在每个非负阶数给出乘积等式。",
+          "correspondence": "The frozen English statement and assumptions are quoted directly from the README, and the saved Chinese statement and assumptions express the same conditions and formulas. The Lean declarations encode the polynomial recurrence, the series, and the order-wise identity.\n英文题面和假设逐字引自冻结的 README，管理详情保存的中文题面和假设表达相同的条件与公式。Lean 声明对应多项式递推、生成级数及逐阶等式。",
+          "definitions": "Section One point Two fixes the finite products and q-binomial coefficients. Equations One point Five and One point Six give the continuous dual Hahn and Askey–Wilson polynomials. Remark Three fixes the quotient and the power-series rule.\n第一节第二小节规定有限乘积与 q-二项式系数。式一点五和一点六给出连续对偶哈恩及阿斯基–威尔逊多项式。备注三给出差商及幂级数法则。",
+          "hypotheses": "The real base lies strictly between minus one and one and the original series argument has absolute value less than one. The finite connection denominators must be nonzero, and the required series values must converge through the requested order.\n实底数严格介于负一与一之间，原级数自变量的绝对值小于一。连接公式的有限乘积分母必须非零，算到所求阶数需要的各个级数值必须收敛。",
+          "reviewer": "site-review-0POQYYCr63N9JrMeLSgUKx02mtBxvQAk6fBZa8kZ-Q8",
+          "scope": "The recorded question is Szabłowski’s Problem One about the Askey–Wilson series. Conjecture One on page seven starts with a continuous dual Hahn series, and Proposition Three addresses that separate conjecture at base zero.\n登记的是 Szabłowski 关于阿斯基–威尔逊级数的问题一。第七页的猜想一从连续对偶哈恩级数出发，命题三处理该猜想在底数为零时的情形。",
+          "source_statement": "Section Three, Problem One, page eight asks “Is it true that:” and displays the all-orders Jackson identity with a family of multipliers satisfying a three-term recurrence.\n第八页第三节的问题一以“Is it true that:”引出各阶杰克逊导数的乘积等式，并要求乘子构成满足三项递推的多项式族。"
+        },
+        "dependencies": "The registered target is defined using Mathlib. It agrees definition by definition with the fixed upstream proposition after renaming the declarations. The release solution imports the target and the upstream refutation pinned in its first line.\n登记目标使用 Mathlib 定义。替换声明名后，其逐项定义与固定上游命题一致。发布版解答导入该目标和首行提交号所固定的上游否证。",
+        "domains": "The parameters, coefficients and evaluations are real. One family is chosen for each admissible parameter tuple before quantifying the nonnegative order and the point of the closed interval from minus one to one.\n参数、系数与求值均取实数。先对每组容许参数选定同一族多项式，再量化非负阶数及负一到一闭区间内的取值点。",
+        "evidence": {
+          "audit_sha256": "081530bf0f854b18909dc3dfa12bb34c77b7ff2ac04da9b4d2b07a2eba6174ff",
+          "owner_pull_request": 1,
+          "proposal_sha256": "19d0565a0c1e5d27b3cadbaef93d689e21e373997db4c3b7c810cc03cd52eb31"
+        },
+        "nonvacuity": "The fixed witness satisfies every connection denominator condition and both summability requirements for order one on the whole interval from minus one quarter to one quarter. No real polynomial can supply that order-one multiplier on the interval.\n固定反例满足所有连接公式分母条件，并在负四分之一到四分之一的整个区间上满足一阶导数所需的两个收敛条件。没有实系数多项式能在该区间上给出一阶乘子。",
+        "preparer": "site-publication-73b9828e683e54dcb528296bea64d7bdb32e98e5",
+        "reviewer": "site-review-0POQYYCr63N9JrMeLSgUKx02mtBxvQAk6fBZa8kZ-Q8",
+        "source_sha256": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a",
+        "target_digest": "316aa0d11609cedbc548c2cbdc4fedeeb8a5c224c39ba2430f560b2fee0df6b3"
+      },
+      "source": {
+        "authors": [
+          "Paweł J. Szabłowski"
+        ],
+        "locator": "Section Three, Problem One, page eight",
+        "path": "README.md",
+        "prior_credit": "Paweł J. Szabłowski posed the question. Trureturing supplied a formal counterexample to the first-order identity.",
+        "revision": "73b9828e683e54dcb528296bea64d7bdb32e98e5",
+        "sha256": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a"
+      },
+      "state": "ready",
+      "target_digest": "316aa0d11609cedbc548c2cbdc4fedeeb8a5c224c39ba2430f560b2fee0df6b3"
     }
   }
 }
