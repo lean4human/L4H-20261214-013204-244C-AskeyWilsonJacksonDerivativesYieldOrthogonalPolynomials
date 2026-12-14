@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261214-013204-244C-AskeyWilsonJacksonDerivativesYieldOrthogonalPolynomials",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "316aa0d11609cedbc548c2cbdc4fedeeb8a5c224c39ba2430f560b2fee0df6b3",
+      "source": {
+        "revision": "73b9828e683e54dcb528296bea64d7bdb32e98e5",
+        "path": "README.md",
+        "sha256": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a",
+        "authors": [
+          "Paweł J. Szabłowski"
+        ],
+        "locator": "Section Three, Problem One, page eight",
+        "prior_credit": "Paweł J. Szabłowski posed the question. Trureturing supplied a formal counterexample to the first-order identity."
+      },
+      "reading": {
+        "en": {
+          "statement": "For each admissible choice of real parameters $a,b,c,d,q,t$, does there exist a family of real polynomials $\\{P_n\\}_{n\\ge -1}$, depending on these parameters, that satisfies the following identity for every order $n\\ge 0$ and every $x\\in[-1,1]$ where the series converges at the arguments needed through order $n$?\n\n$$\n(D_{q,t}^{\\,n}F)(x,t)=P_n(x)F(x,t).\n$$\n\nBoth occurrences of the generating function use the same Askey–Wilson series.\n\n$$\nF(x,s)=\\sum_{i=0}^{\\infty}\\frac{s^i}{(q;q)_i}\\,AW_i(x\\mid a,b,c,d,q).\n$$\n\nThe polynomials must satisfy a three-term recurrence with real coefficients $\\alpha_n,\\beta_n,\\gamma_n$ independent of $x$.\n\n$$\nP_{n+1}(x)=(\\alpha_n x+\\beta_n)P_n(x)-\\gamma_nP_{n-1}(x)\\qquad(n\\ge 0).\n$$\n\nRequire $\\alpha_n\\ne 0$ for $n\\ge 0$ and $\\gamma_n\\ne 0$ for $n\\ge 1$. The initial member $P_{-1}$ is part of the family.",
+          "title": "Orthogonal polynomials from Jackson derivatives of the Askey–Wilson generating function",
+          "value": "The formal statement fixes the Askey–Wilson normalization and the convergence conditions for iterating Jackson differentiation, so the proposed extension of the Askey–Wilson scheme can be checked against the original question."
+        },
+        "zh": {
+          "statement": "对每组容许的实参数 $a,b,c,d,q,t$，是否存在一族依赖于这些参数的实系数多项式 $\\{P_n\\}_{n\\ge -1}$，使下列等式对每个阶数 $n\\ge 0$ 和每个 $x\\in[-1,1]$ 成立？这里要求生成级数在计算到第 $n$ 阶所需的各个参数值处均收敛。\n\n$$\n(D_{q,t}^{\\,n}F)(x,t)=P_n(x)F(x,t).\n$$\n\n等式两边的生成函数都采用同一个阿斯基–威尔逊级数。\n\n$$\nF(x,s)=\\sum_{i=0}^{\\infty}\\frac{s^i}{(q;q)_i}\\,AW_i(x\\mid a,b,c,d,q).\n$$\n\n所求多项式族须满足三项递推，其中实系数 $\\alpha_n,\\beta_n,\\gamma_n$ 与 $x$ 无关。\n\n$$\nP_{n+1}(x)=(\\alpha_n x+\\beta_n)P_n(x)-\\gamma_nP_{n-1}(x)\\qquad(n\\ge 0).\n$$\n\n要求 $\\alpha_n\\ne 0$ 对 $n\\ge 0$ 成立，且 $\\gamma_n\\ne 0$ 对 $n\\ge 1$ 成立。起始项 $P_{-1}$ 属于该多项式族。",
+          "title": "阿斯基–威尔逊生成函数的杰克逊导数能否给出正交多项式",
+          "value": "形式化明确了阿斯基–威尔逊多项式的原始归一化与迭代杰克逊求导所需的收敛条件，从而可以按原问检验这一构造能否延伸阿斯基–威尔逊体系。"
+        }
+      }
+    }
+  }
 }
