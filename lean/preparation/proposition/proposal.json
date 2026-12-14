@@ -1,0 +1,135 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Work over the reals with $-1<q<1$ and $|t|<1$. Assume $(abcdq^{n+i-1};q)_{n-i}\\ne 0$ for all integers $0\\le i\\le n$. For the identity of order $n$, require the series defining $F(x,q^jt)$ to converge for every integer $0\\le j\\le n$. The paper treats $q=1$ through a separately rescaled classical limit.",
+      "id": "parameter-domain",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ a b c d q t : ℝ, -1 < q → q < 1 → |t| < 1 →\n    (∀ n i : ℕ, i ≤ n → szablowskiConnectionDenom a b c d q n i ≠ 0) →\n    ∃ p : ℕ → ℝ[X], szablowskiThreeTermRecurrence p ∧\n      ∀ (n : ℕ) (x : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 →\n        szablowskiSeriesDefinedThrough a b c d q x t n →\n        szablowskiJacksonIterate a b c d q x n t = (p n).eval x * szablowskiGenerating a b c d q x t",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each admissible choice of real parameters $a,b,c,d,q,t$, does there exist a family of real polynomials $\\{P_n\\}_{n\\ge -1}$, depending on these parameters, that satisfies the following identity for every order $n\\ge 0$ and every $x\\in[-1,1]$ where the series converges at the arguments needed through order $n$?\n\n$$\n(D_{q,t}^{\\,n}F)(x,t)=P_n(x)F(x,t).\n$$",
+      "id": "family-and-factorization",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ a b c d q t : ℝ, -1 < q → q < 1 → |t| < 1 →\n    (∀ n i : ℕ, i ≤ n → szablowskiConnectionDenom a b c d q n i ≠ 0) →\n    ∃ p : ℕ → ℝ[X], szablowskiThreeTermRecurrence p ∧\n      ∀ (n : ℕ) (x : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 →\n        szablowskiSeriesDefinedThrough a b c d q x t n →\n        szablowskiJacksonIterate a b c d q x n t = (p n).eval x * szablowskiGenerating a b c d q x t",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The polynomials must satisfy a three-term recurrence with real coefficients $\\alpha_n,\\beta_n,\\gamma_n$ independent of $x$.\n\n$$\nP_{n+1}(x)=(\\alpha_n x+\\beta_n)P_n(x)-\\gamma_nP_{n-1}(x)\\qquad(n\\ge 0).\n$$\n\nRequire $\\alpha_n\\ne 0$ for $n\\ge 0$ and $\\gamma_n\\ne 0$ for $n\\ge 1$. The initial member $P_{-1}$ is part of the family.",
+      "id": "three-term-recurrence",
+      "lean_fragment": "def szablowskiThreeTermRecurrence (p : ℕ → ℝ[X]) : Prop :=\n  ∃ previous : ℝ[X], ∃ α β γ : ℕ → ℝ,\n    (∀ n, α n ≠ 0) ∧ (∀ n, γ (n + 1) ≠ 0) ∧\n    ∀ n, p (n + 1) = (C (α n) * X + C (β n)) * p n -\n      C (γ n) * (if n = 0 then previous else p (n - 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the following finite products, with empty products equal to one.\n\n$$\n(z;q)_m=\\prod_{j=0}^{m-1}(1-zq^j),\\qquad\n(z_1,\\ldots,z_k;q)_m=\\prod_{\\ell=1}^{k}(z_\\ell;q)_m.\n$$",
+      "id": "pochhammer-products",
+      "lean_fragment": "noncomputable def szablowskiPochhammer (z q : ℝ) (n : ℕ) : ℝ :=\n  ∏ j ∈ Finset.range n, (1 - z * q ^ j)\n\n/-- The factorial of the q-integers of §1.2. -/\nprivate noncomputable def szablowskiQFactorial (q : ℝ) (n : ℕ) : ℝ :=\n  ∏ k ∈ Finset.range n, ∑ j ∈ Finset.range (k + 1), q ^ j\n\nprivate noncomputable def szablowskiQBinomial (q : ℝ) (n i : ℕ) : ℝ :=\n  if i ≤ n then szablowskiQFactorial q n / (szablowskiQFactorial q (n - i) * szablowskiQFactorial q i) else 0\n\n/-- The denominator in (1.6), with its printed integer exponent. -/\nnoncomputable def szablowskiConnectionDenom (a b c d q : ℝ) (n i : ℕ) : ℝ :=\n  szablowskiPochhammer (a * b * c * d * q ^ ((n : ℤ) + (i : ℤ) - 1)) q (n - i)\n\n/-- The `i`-th summand of (1.6). -/\nprivate noncomputable def szablowskiConnectionTerm (a b c d q x : ℝ) (n i : ℕ) : ℝ :=\n  szablowskiQBinomial q n i * (-a) ^ (n - i) * q ^ ((n - i).choose 2) *\n    (szablowskiPochhammer (b * c * q ^ i) q (n - i) * szablowskiPochhammer (b * d * q ^ i) q (n - i) *\n      szablowskiPochhammer (c * d * q ^ i) q (n - i) / szablowskiConnectionDenom a b c d q n i) *\n    szablowskiCdh b c d q x i\n\n/-- Equation (1.6) using the normalization printed in v2. -/\nnoncomputable def szablowskiAskeyWilson (a b c d q x : ℝ) (n : ℕ) : ℝ :=\n  ∑ i ∈ Finset.range (n + 1), szablowskiConnectionTerm a b c d q x n i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n[k]_q=\\sum_{j=0}^{k-1}q^j,\\qquad\n[k]_q!=\\prod_{\\ell=1}^{k}[\\ell]_q,\\qquad\n{n\\brack i}_q=\\frac{[n]_q!}{[n-i]_q!\\,[i]_q!}\\quad(0\\le i\\le n).\n$$",
+      "id": "q-binomial",
+      "lean_fragment": "/-- The factorial of the q-integers of §1.2. -/\nprivate noncomputable def szablowskiQFactorial (q : ℝ) (n : ℕ) : ℝ :=\n  ∏ k ∈ Finset.range n, ∑ j ∈ Finset.range (k + 1), q ^ j\n\nprivate noncomputable def szablowskiQBinomial (q : ℝ) (n i : ℕ) : ℝ :=\n  if i ≤ n then szablowskiQFactorial q n / (szablowskiQFactorial q (n - i) * szablowskiQFactorial q i) else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the continuous dual Hahn polynomials of Equation $(1.5)$ with real parameters $u,v,w$, for $n\\ge 0$.\n\n$$\n\\begin{aligned}\n\\psi_{-1}(x\\mid u,v,w,q)&=0,\\qquad \\psi_0(x\\mid u,v,w,q)=1,\\\\\n\\psi_{n+1}(x\\mid u,v,w,q)&=(2x-d_n)\\psi_n(x\\mid u,v,w,q)\n - f_{n-1}(1-q^n)\\psi_{n-1}(x\\mid u,v,w,q),\\\\\nd_n&=(u+v+w)q^n+uvwq^{n-1}(1-q^n-q^{n+1}),\\\\\nf_n&=(1-uvq^n)(1-uwq^n)(1-vwq^n).\n\\end{aligned}\n$$\n\nAt $n=0$ the backward term is zero. The coefficient $d_0$ simplifies to $u+v+w-uvw$, also its removable-limit value at $q=0$. Set $AW_{-1}=0$ and use Equation $(1.6)$ for $n\\ge 0$.",
+      "id": "continuous-dual-hahn",
+      "lean_fragment": "private noncomputable def szablowskiPrintedCdhD (a b c q : ℝ) (n : ℕ) : ℝ :=\n  (a + b + c) * q ^ n + a * b * c * q ^ ((n : ℤ) - 1) * (1 - q ^ n - q ^ (n + 1))\n\n/-- The coefficient in (1.5), filled by its punctured limit at `n=0, q=0`. -/\nprivate noncomputable def szablowskiCdhD (a b c q : ℝ) : ℕ → ℝ\n  | 0 => if q = 0 then Filter.limUnder (𝓝[≠] (0 : ℝ)) (fun r => szablowskiPrintedCdhD a b c r 0)\n      else szablowskiPrintedCdhD a b c q 0\n  | k + 1 => szablowskiPrintedCdhD a b c q (k + 1)\n\nprivate noncomputable def szablowskiCdhF (a b c q : ℝ) (n : ℕ) : ℝ :=\n  (1 - a * b * q ^ n) * (1 - a * c * q ^ n) * (1 - b * c * q ^ n)\n\n/-- Equation (1.5), omitting the zero second term at index zero as specified in v2. -/\nprivate noncomputable def szablowskiCdh (a b c q x : ℝ) : ℕ → ℝ\n  | 0 => 1\n  | 1 => 2 * x - szablowskiCdhD a b c q 0\n  | k + 2 => (2 * x - szablowskiCdhD a b c q (k + 1)) * szablowskiCdh a b c q x (k + 1) -\n      szablowskiCdhF a b c q k * (1 - q ^ (k + 1)) * szablowskiCdh a b c q x k",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At $n=0$ the backward term is zero. The coefficient $d_0$ simplifies to $u+v+w-uvw$, also its removable-limit value at $q=0$. Set $AW_{-1}=0$ and use Equation $(1.6)$ for $n\\ge 0$.\n\n$$\nAW_n(x\\mid a,b,c,d,q)=\n\\sum_{i=0}^n {n\\brack i}_q(-a)^{n-i}q^{\\binom{n-i}{2}}\n\\frac{(bcq^i,bdq^i,cdq^i;q)_{n-i}}{(abcdq^{n+i-1};q)_{n-i}}\\,\n\\psi_i(x\\mid b,c,d,q).\n$$",
+      "id": "askey-wilson-connection",
+      "lean_fragment": "/-- The denominator in (1.6), with its printed integer exponent. -/\nnoncomputable def szablowskiConnectionDenom (a b c d q : ℝ) (n i : ℕ) : ℝ :=\n  szablowskiPochhammer (a * b * c * d * q ^ ((n : ℤ) + (i : ℤ) - 1)) q (n - i)\n\n/-- The `i`-th summand of (1.6). -/\nprivate noncomputable def szablowskiConnectionTerm (a b c d q x : ℝ) (n i : ℕ) : ℝ :=\n  szablowskiQBinomial q n i * (-a) ^ (n - i) * q ^ ((n - i).choose 2) *\n    (szablowskiPochhammer (b * c * q ^ i) q (n - i) * szablowskiPochhammer (b * d * q ^ i) q (n - i) *\n      szablowskiPochhammer (c * d * q ^ i) q (n - i) / szablowskiConnectionDenom a b c d q n i) *\n    szablowskiCdh b c d q x i\n\n/-- Equation (1.6) using the normalization printed in v2. -/\nnoncomputable def szablowskiAskeyWilson (a b c d q x : ℝ) (n : ℕ) : ℝ :=\n  ∑ i ∈ Finset.range (n + 1), szablowskiConnectionTerm a b c d q x n i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Both occurrences of the generating function use the same Askey–Wilson series.\n\n$$\nF(x,s)=\\sum_{i=0}^{\\infty}\\frac{s^i}{(q;q)_i}\\,AW_i(x\\mid a,b,c,d,q).\n$$",
+      "id": "generating-series",
+      "lean_fragment": "noncomputable def szablowskiSeriesTerm (a b c d q x t : ℝ) (n : ℕ) : ℝ :=\n  t ^ n / szablowskiPochhammer q q n * szablowskiAskeyWilson a b c d q x n\n\n/-- The generating series in Problem 1, evaluated where its terms are summable. -/\nnoncomputable def szablowskiGenerating (a b c d q x t : ℝ) : ℝ :=\n  ∑' n : ℕ, szablowskiSeriesTerm a b c d q x t n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the Jackson operator of Remark Three for $s\\ne 0$.\n\n$$\nD_{q,s}g(s)=\\frac{g(qs)-g(s)}{s(q-1)}.\n$$",
+      "id": "jackson-difference-quotient",
+      "lean_fragment": "noncomputable def szablowskiJackson (q : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=\n  (f (q * t) - f t) / (t * (q - 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its zeroth iterate is the identity. At $s=0$ the power-series rule in Equation $(3.1)$ gives $(D_{q,s}^{\\,n}F)(x,0)=AW_n(x\\mid a,b,c,d,q)/(1-q)^n$.",
+      "id": "jackson-iterates-at-zero",
+      "lean_fragment": "noncomputable def szablowskiJacksonIterate (a b c d q x : ℝ) : ℕ → ℝ → ℝ\n  | 0 => szablowskiGenerating a b c d q x\n  | k + 1 => fun t =>\n      if t = 0 then szablowskiAskeyWilson a b c d q x (k + 1) / (1 - q) ^ (k + 1)\n      else szablowskiJackson q (szablowskiJacksonIterate a b c d q x k) t",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the identity of order $n$, require the series defining $F(x,q^jt)$ to converge for every integer $0\\le j\\le n$.",
+      "id": "summability-through-order",
+      "lean_fragment": "def szablowskiSeriesDefinedThrough (a b c d q x t : ℝ) (n : ℕ) : Prop :=\n  ∀ j ≤ n, Summable (szablowskiSeriesTerm a b c d q x (q ^ j * t))\n\n/-- A three-term polynomial recurrence with unspecified coefficients and initial member. -/\ndef szablowskiThreeTermRecurrence (p : ℕ → ℝ[X]) : Prop :=\n  ∃ previous : ℝ[X], ∃ α β γ : ℕ → ℝ,\n    (∀ n, α n ≠ 0) ∧ (∀ n, γ (n + 1) ≠ 0) ∧\n    ∀ n, p (n + 1) = (C (α n) * X + C (β n)) * p n -\n      C (γ n) * (if n = 0 then previous else p (n - 1))\n\n/-- Problem 1 for the real generating series in §3 of the author's v2. -/\ndef wishpool_target_prop : Prop :=\n  ∀ a b c d q t : ℝ, -1 < q → q < 1 → |t| < 1 →\n    (∀ n i : ℕ, i ≤ n → szablowskiConnectionDenom a b c d q n i ≠ 0) →\n    ∃ p : ℕ → ℝ[X], szablowskiThreeTermRecurrence p ∧\n      ∀ (n : ℕ) (x : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 →\n        szablowskiSeriesDefinedThrough a b c d q x t n →\n        szablowskiJacksonIterate a b c d q x n t = (p n).eval x * szablowskiGenerating a b c d q x t",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-73b9828e683e54dcb528296bea64d7bdb32e98e5",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition specifies the common Askey–Wilson series, requires convergence at every series argument used by the iterated quotient, and asks for a polynomial family with a three-term recurrence that supplies the multiplier at every order.",
+      "credit": "Paweł J. Szabłowski posed Problem One on page eight of the second arXiv version in 2012. Trureturing later supplied the fixed formal counterexample to its first-order identity.",
+      "motivation": "Szabłowski uses Jackson derivatives of generating functions lower in the Askey–Wilson scheme to motivate asking whether the same construction produces a new polynomial family from the Askey–Wilson series.",
+      "statement": "For each admissible choice of real parameters $a,b,c,d,q,t$, does there exist a family of real polynomials $\\{P_n\\}_{n\\ge -1}$, depending on these parameters, that satisfies the following identity for every order $n\\ge 0$ and every $x\\in[-1,1]$ where the series converges at the arguments needed through order $n$?\n\n$$\n(D_{q,t}^{\\,n}F)(x,t)=P_n(x)F(x,t).\n$$\n\nBoth occurrences of the generating function use the same Askey–Wilson series.\n\n$$\nF(x,s)=\\sum_{i=0}^{\\infty}\\frac{s^i}{(q;q)_i}\\,AW_i(x\\mid a,b,c,d,q).\n$$\n\nThe polynomials must satisfy a three-term recurrence with real coefficients $\\alpha_n,\\beta_n,\\gamma_n$ independent of $x$.\n\n$$\nP_{n+1}(x)=(\\alpha_n x+\\beta_n)P_n(x)-\\gamma_nP_{n-1}(x)\\qquad(n\\ge 0).\n$$\n\nRequire $\\alpha_n\\ne 0$ for $n\\ge 0$ and $\\gamma_n\\ne 0$ for $n\\ge 1$. The initial member $P_{-1}$ is part of the family.",
+      "title": "Orthogonal polynomials from Jackson derivatives of the Askey–Wilson generating function"
+    },
+    "zh": {
+      "contribution": "冻结命题明确了等式两边共用的阿斯基–威尔逊级数和迭代差商所需的收敛条件，并要求同一族满足三项递推的多项式提供每一阶的乘子。",
+      "credit": "Paweł J. Szabłowski 在 2012 年 arXiv 第二版第八页提出问题一。Trureturing 后来给出固定的形式化反例，排除该题的一阶乘积恒等式。",
+      "motivation": "Szabłowski 用阿斯基–威尔逊体系中较低层多项式的生成函数及其杰克逊导数，提出能否从阿斯基–威尔逊级数再构造一族多项式的问题。",
+      "statement": "对每组容许的实参数 $a,b,c,d,q,t$，是否存在一族依赖于这些参数的实系数多项式 $\\{P_n\\}_{n\\ge -1}$，使下列等式对每个阶数 $n\\ge 0$ 和每个 $x\\in[-1,1]$ 成立？这里要求生成级数在计算到第 $n$ 阶所需的各个参数值处均收敛。\n\n$$\n(D_{q,t}^{\\,n}F)(x,t)=P_n(x)F(x,t).\n$$\n\n等式两边的生成函数都采用同一个阿斯基–威尔逊级数。\n\n$$\nF(x,s)=\\sum_{i=0}^{\\infty}\\frac{s^i}{(q;q)_i}\\,AW_i(x\\mid a,b,c,d,q).\n$$\n\n所求多项式族须满足三项递推，其中实系数 $\\alpha_n,\\beta_n,\\gamma_n$ 与 $x$ 无关。\n\n$$\nP_{n+1}(x)=(\\alpha_n x+\\beta_n)P_n(x)-\\gamma_nP_{n-1}(x)\\qquad(n\\ge 0).\n$$\n\n要求 $\\alpha_n\\ne 0$ 对 $n\\ge 0$ 成立，且 $\\gamma_n\\ne 0$ 对 $n\\ge 1$ 成立。起始项 $P_{-1}$ 属于该多项式族。",
+      "title": "阿斯基–威尔逊生成函数的杰克逊导数能否给出正交多项式"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-013204-244C-AskeyWilsonJacksonDerivativesYieldOrthogonalPolynomials",
+  "review_scope": {
+    "boundary_cases": "Order zero is the identity. The evaluation at zero follows the power-series rule, and the missing continuous dual Hahn coefficient at degree and base zero is filled by its removable limit. The classical base-one rescaling in Remark Four uses a different normalization.\n零阶是恒等算子。零点取值按幂级数法则计算。底数及次数同为零时，连续对偶哈恩系数按可去极限补齐。备注四的底数一经典极限使用经过缩放的归一化。",
+    "correspondence": {
+      "conclusion": "Each admissible parameter choice would have one real polynomial family, with an initial member at index minus one, a three-term recurrence and a multiplication identity at each nonnegative order.\n对每组容许的参数，要求存在一族实系数多项式，其中包含负一项、满足三项递推，并在每个非负阶数给出乘积等式。",
+      "correspondence": "The frozen English statement and assumptions are quoted directly from the README, and the saved Chinese statement and assumptions express the same conditions and formulas. The Lean declarations encode the polynomial recurrence, the series, and the order-wise identity.\n英文题面和假设逐字引自冻结的 README，管理详情保存的中文题面和假设表达相同的条件与公式。Lean 声明对应多项式递推、生成级数及逐阶等式。",
+      "definitions": "Section One point Two fixes the finite products and q-binomial coefficients. Equations One point Five and One point Six give the continuous dual Hahn and Askey–Wilson polynomials. Remark Three fixes the quotient and the power-series rule.\n第一节第二小节规定有限乘积与 q-二项式系数。式一点五和一点六给出连续对偶哈恩及阿斯基–威尔逊多项式。备注三给出差商及幂级数法则。",
+      "hypotheses": "The real base lies strictly between minus one and one and the original series argument has absolute value less than one. The finite connection denominators must be nonzero, and the required series values must converge through the requested order.\n实底数严格介于负一与一之间，原级数自变量的绝对值小于一。连接公式的有限乘积分母必须非零，算到所求阶数需要的各个级数值必须收敛。",
+      "reviewer": "site-review-0POQYYCr63N9JrMeLSgUKx02mtBxvQAk6fBZa8kZ-Q8",
+      "scope": "The recorded question is Szabłowski’s Problem One about the Askey–Wilson series. Conjecture One on page seven starts with a continuous dual Hahn series, and Proposition Three addresses that separate conjecture at base zero.\n登记的是 Szabłowski 关于阿斯基–威尔逊级数的问题一。第七页的猜想一从连续对偶哈恩级数出发，命题三处理该猜想在底数为零时的情形。",
+      "source_statement": "Section Three, Problem One, page eight asks “Is it true that:” and displays the all-orders Jackson identity with a family of multipliers satisfying a three-term recurrence.\n第八页第三节的问题一以“Is it true that:”引出各阶杰克逊导数的乘积等式，并要求乘子构成满足三项递推的多项式族。"
+    },
+    "dependencies": "The registered target is defined using Mathlib. It agrees definition by definition with the fixed upstream proposition after renaming the declarations. The release solution imports the target and the upstream refutation pinned in its first line.\n登记目标使用 Mathlib 定义。替换声明名后，其逐项定义与固定上游命题一致。发布版解答导入该目标和首行提交号所固定的上游否证。",
+    "domains": "The parameters, coefficients and evaluations are real. One family is chosen for each admissible parameter tuple before quantifying the nonnegative order and the point of the closed interval from minus one to one.\n参数、系数与求值均取实数。先对每组容许参数选定同一族多项式，再量化非负阶数及负一到一闭区间内的取值点。",
+    "nonvacuity": "The fixed witness satisfies every connection denominator condition and both summability requirements for order one on the whole interval from minus one quarter to one quarter. No real polynomial can supply that order-one multiplier on the interval.\n固定反例满足所有连接公式分母条件，并在负四分之一到四分之一的整个区间上满足一阶导数所需的两个收敛条件。没有实系数多项式能在该区间上给出一阶乘子。",
+    "preparer": "site-publication-73b9828e683e54dcb528296bea64d7bdb32e98e5",
+    "reviewer": "site-review-0POQYYCr63N9JrMeLSgUKx02mtBxvQAk6fBZa8kZ-Q8",
+    "source_sha256": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a",
+    "target_digest": "316aa0d11609cedbc548c2cbdc4fedeeb8a5c224c39ba2430f560b2fee0df6b3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Paweł J. Szabłowski"
+    ],
+    "locator": "Section Three, Problem One, page eight",
+    "path": "README.md",
+    "prior_credit": "Paweł J. Szabłowski posed the question. Trureturing supplied a formal counterexample to the first-order identity.",
+    "revision": "73b9828e683e54dcb528296bea64d7bdb32e98e5",
+    "sha256": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a"
+  },
+  "source_digest": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a",
+  "sources": {
+    "README.md": {
+      "sha256": "2734125a48c7b903f51441b444f3f0876c0e2e114722c38d1bc5fe00212c499a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Polynomial\nopen scoped Topology\n\n/-- The displayed coefficient in (1.5), with the exponent `n-1` interpreted in ℤ. -/\nprivate noncomputable def szablowskiPrintedCdhD (a b c q : ℝ) (n : ℕ) : ℝ :=\n  (a + b + c) * q ^ n + a * b * c * q ^ ((n : ℤ) - 1) * (1 - q ^ n - q ^ (n + 1))\n\n/-- The coefficient in (1.5), filled by its punctured limit at `n=0, q=0`. -/\nprivate noncomputable def szablowskiCdhD (a b c q : ℝ) : ℕ → ℝ\n  | 0 => if q = 0 then Filter.limUnder (𝓝[≠] (0 : ℝ)) (fun r => szablowskiPrintedCdhD a b c r 0)\n      else szablowskiPrintedCdhD a b c q 0\n  | k + 1 => szablowskiPrintedCdhD a b c q (k + 1)\n\nprivate noncomputable def szablowskiCdhF (a b c q : ℝ) (n : ℕ) : ℝ :=\n  (1 - a * b * q ^ n) * (1 - a * c * q ^ n) * (1 - b * c * q ^ n)\n\n/-- Equation (1.5), omitting the zero second term at index zero as specified in v2. -/\nprivate noncomputable def szablowskiCdh (a b c q x : ℝ) : ℕ → ℝ\n  | 0 => 1\n  | 1 => 2 * x - szablowskiCdhD a b c q 0\n  | k + 2 => (2 * x - szablowskiCdhD a b c q (k + 1)) * szablowskiCdh a b c q x (k + 1) -\n      szablowskiCdhF a b c q k * (1 - q ^ (k + 1)) * szablowskiCdh a b c q x k\n\nnoncomputable def szablowskiPochhammer (z q : ℝ) (n : ℕ) : ℝ :=\n  ∏ j ∈ Finset.range n, (1 - z * q ^ j)\n\n/-- The factorial of the q-integers of §1.2. -/\nprivate noncomputable def szablowskiQFactorial (q : ℝ) (n : ℕ) : ℝ :=\n  ∏ k ∈ Finset.range n, ∑ j ∈ Finset.range (k + 1), q ^ j\n\nprivate noncomputable def szablowskiQBinomial (q : ℝ) (n i : ℕ) : ℝ :=\n  if i ≤ n then szablowskiQFactorial q n / (szablowskiQFactorial q (n - i) * szablowskiQFactorial q i) else 0\n\n/-- The denominator in (1.6), with its printed integer exponent. -/\nnoncomputable def szablowskiConnectionDenom (a b c d q : ℝ) (n i : ℕ) : ℝ :=\n  szablowskiPochhammer (a * b * c * d * q ^ ((n : ℤ) + (i : ℤ) - 1)) q (n - i)\n\n/-- The `i`-th summand of (1.6). -/\nprivate noncomputable def szablowskiConnectionTerm (a b c d q x : ℝ) (n i : ℕ) : ℝ :=\n  szablowskiQBinomial q n i * (-a) ^ (n - i) * q ^ ((n - i).choose 2) *\n    (szablowskiPochhammer (b * c * q ^ i) q (n - i) * szablowskiPochhammer (b * d * q ^ i) q (n - i) *\n      szablowskiPochhammer (c * d * q ^ i) q (n - i) / szablowskiConnectionDenom a b c d q n i) *\n    szablowskiCdh b c d q x i\n\n/-- Equation (1.6) using the normalization printed in v2. -/\nnoncomputable def szablowskiAskeyWilson (a b c d q x : ℝ) (n : ℕ) : ℝ :=\n  ∑ i ∈ Finset.range (n + 1), szablowskiConnectionTerm a b c d q x n i\n\n/-- The summands on both sides of Problem 1. -/\nnoncomputable def szablowskiSeriesTerm (a b c d q x t : ℝ) (n : ℕ) : ℝ :=\n  t ^ n / szablowskiPochhammer q q n * szablowskiAskeyWilson a b c d q x n\n\n/-- The generating series in Problem 1, evaluated where its terms are summable. -/\nnoncomputable def szablowskiGenerating (a b c d q x t : ℝ) : ℝ :=\n  ∑' n : ℕ, szablowskiSeriesTerm a b c d q x t n\n\n/-- The difference quotient in Remark 3. -/\nnoncomputable def szablowskiJackson (q : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=\n  (f (q * t) - f t) / (t * (q - 1))\n\n/-- Remark 3's iterates, with the value at zero supplied by the power-series rule (3.1). -/\nnoncomputable def szablowskiJacksonIterate (a b c d q x : ℝ) : ℕ → ℝ → ℝ\n  | 0 => szablowskiGenerating a b c d q x\n  | k + 1 => fun t =>\n      if t = 0 then szablowskiAskeyWilson a b c d q x (k + 1) / (1 - q) ^ (k + 1)\n      else szablowskiJackson q (szablowskiJacksonIterate a b c d q x k) t\n\n/-- The generating function is defined at every argument used through order `n`. -/\ndef szablowskiSeriesDefinedThrough (a b c d q x t : ℝ) (n : ℕ) : Prop :=\n  ∀ j ≤ n, Summable (szablowskiSeriesTerm a b c d q x (q ^ j * t))\n\n/-- A three-term polynomial recurrence with unspecified coefficients and initial member. -/\ndef szablowskiThreeTermRecurrence (p : ℕ → ℝ[X]) : Prop :=\n  ∃ previous : ℝ[X], ∃ α β γ : ℕ → ℝ,\n    (∀ n, α n ≠ 0) ∧ (∀ n, γ (n + 1) ≠ 0) ∧\n    ∀ n, p (n + 1) = (C (α n) * X + C (β n)) * p n -\n      C (γ n) * (if n = 0 then previous else p (n - 1))\n\n/-- Problem 1 for the real generating series in §3 of the author's v2. -/\ndef wishpool_target_prop : Prop :=\n  ∀ a b c d q t : ℝ, -1 < q → q < 1 → |t| < 1 →\n    (∀ n i : ℕ, i ≤ n → szablowskiConnectionDenom a b c d q n i ≠ 0) →\n    ∃ p : ℕ → ℝ[X], szablowskiThreeTermRecurrence p ∧\n      ∀ (n : ℕ) (x : ℝ), x ∈ Set.Icc (-1 : ℝ) 1 →\n        szablowskiSeriesDefinedThrough a b c d q x t n →\n        szablowskiJacksonIterate a b c d q x n t = (p n).eval x * szablowskiGenerating a b c d q x t\n",
+    "state": "preparing",
+    "target_digest": "316aa0d11609cedbc548c2cbdc4fedeeb8a5c224c39ba2430f560b2fee0df6b3"
+  },
+  "target_id": "proposition"
+}
