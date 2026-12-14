@@ -50,15 +50,32 @@ private theorem szablowski244C_jacksonIterate_eq (a b c d q x : ℝ) (n : ℕ) (
     simp only [szablowskiJacksonIterate, jacksonIterate, szablowski244C_askeyWilson_eq,
       szablowskiJackson, jackson, ih]
 
-/-- The frozen proposition and the upstream claim use equal definitions. -/
-private theorem szablowski244C_target_iff_claim : wishpool_target_prop ↔ claim := by
-  unfold wishpool_target_prop claim
-  simp only [szablowski244C_connectionDenom_eq, szablowskiThreeTermRecurrence, ThreeTermRecurrence,
-    szablowskiSeriesDefinedThrough, SeriesDefinedThrough, szablowski244C_seriesTerm_eq,
-    szablowski244C_jacksonIterate_eq, szablowski244C_generating_eq]
+/- A termwise equality must be lifted to an equality of sequences under Summable. -/
+private theorem szablowski244C_claim_of_target (h : wishpool_target_prop) : claim := by
+  intro a b c d q t hqLower hqUpper ht hdenom
+  have htargetDenom : ∀ n i : ℕ, i ≤ n → szablowskiConnectionDenom a b c d q n i ≠ 0 := by
+    intro n i hi
+    rw [szablowski244C_connectionDenom_eq]
+    exact hdenom n i hi
+  obtain ⟨p, hrec, hiter⟩ := h a b c d q t hqLower hqUpper ht htargetDenom
+  refine ⟨p, ?_, ?_⟩
+  · simpa only [szablowskiThreeTermRecurrence, ThreeTermRecurrence] using hrec
+  · intro n x hx hdefined
+    have htargetDefined : szablowskiSeriesDefinedThrough a b c d q x t n := by
+      intro j hj
+      have hterms :
+          szablowskiSeriesTerm a b c d q x (q ^ j * t) =
+            seriesTerm a b c d q x (q ^ j * t) :=
+        funext (szablowski244C_seriesTerm_eq a b c d q x (q ^ j * t))
+      change Summable (szablowskiSeriesTerm a b c d q x (q ^ j * t))
+      rw [hterms]
+      exact hdefined j hj
+    have heq := hiter n x hx htargetDefined
+    rw [szablowski244C_jacksonIterate_eq, szablowski244C_generating_eq] at heq
+    exact heq
 
 /-- The first Jackson derivative already has no polynomial multiplier at admissible parameters. -/
 theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro h
   exact D5.S3.Analysis.SzablowskiProblem1Refutation.result
-    (szablowski244C_target_iff_claim.mp h)
+    (szablowski244C_claim_of_target h)
